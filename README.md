@@ -1,3 +1,5 @@
+> **⚠️ 本仓库为定制版（YUCHENG）**：基于洛雪音乐桌面版 v2.12.7 二次开发，核心新增「任务栏歌词」形态（歌词嵌入 Windows 任务栏显示），并修复拖动吸附、偶发失效等问题。定制内容详见 **[YUCHENG_改造说明.md](./YUCHENG_改造说明.md)**。以下为上游官方 README。
+
 <p align="center"><a href="https://github.com/lyswhut/lx-music-desktop"><img width="200" src="https://github.com/lyswhut/lx-music-desktop/blob/master/doc/images/icon.png" alt="lx-music logo"></a></p>
 
 <h1 align="center">LX Music 桌面版</h1>
