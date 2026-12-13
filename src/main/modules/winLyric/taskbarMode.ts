@@ -26,12 +26,11 @@ let enabled = false
 let savedBounds: Electron.Rectangle | null = null
 
 // 拖动中标志：拖动歌词时禁止兜底循环/配置变化重新定位窗口，
-// 否则拖动中或松手瞬间被 calcTaskbarBounds 读到的「旧记忆位置」拉回，导致歌词弹回
+// 否则松手瞬间会被 calcTaskbarBounds 读到的「旧记忆位置」拉回，导致歌词弹回
 let isDragging = false
 export const setTaskbarDragging = (flag: boolean) => {
   isDragging = flag
 }
-export const isTaskbarDragging = () => isDragging
 
 const isModeOn = () => enabled && global.lx.appSetting['desktopLyric.mode'] == 'taskbar'
 
@@ -296,39 +295,6 @@ export const exitTaskbarMode = () => {
       })
     }
   }
-}
-
-/// 拖动时切换形态（任务栏形态 ↔ 桌面形态）。
-/// 与 enter/exitTaskbarMode 的区别：只切换窗口属性与内部标志，**不改变窗口位置**，
-/// 位置完全由拖动逻辑决定（避免把用户拖到的位置拉走）。
-/// 返回是否发生了形态切换（供调用方决定是否通知渲染层）。
-export const applyTaskbarZone = (inZone: boolean): boolean => {
-  if (!isExistWindow()) return false
-  if (inZone === enabled) return false
-
-  enabled = inZone
-  // 同步内存中的形态配置，供 config.ts / index.ts / isModeOn 等读取（不触发 updated_config 事件）
-  global.lx.appSetting['desktopLyric.mode'] = inZone ? 'taskbar' : 'desktop'
-
-  if (inZone) {
-    // 进入任务栏形态：贴任务栏属性 + 置顶兜底
-    setTaskbarMode(true)
-    setSkipTaskbar(true)
-    setAlwaysOnTop(true, 'screen-saver')
-    setIgnoreMouseEvents(false, { forward: true })
-    startDisplayListener()
-    startTopLoop()
-    ensureTop()
-  } else {
-    // 退出任务栏形态：恢复桌面歌词属性（位置与尺寸由拖动逻辑决定）
-    stopDisplayListener()
-    stopTopLoop()
-    setTaskbarMode(false)
-    setIgnoreMouseEvents(global.lx.appSetting['desktopLyric.isLock'], { forward: true })
-    setAlwaysOnTop(global.lx.appSetting['desktopLyric.isAlwaysOnTop'], 'floating')
-    setSkipTaskbar(!global.lx.appSetting['desktopLyric.isShowTaskbar'])
-  }
-  return true
 }
 
 /// 任务栏模式下重新置顶并确保窗口可见（主窗口最小化/隐藏时调用，防被任务栏遮挡）
