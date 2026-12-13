@@ -13,6 +13,8 @@ let saveTaskbarXTimer: NodeJS.Timeout | null = null
 // 拖动结束判定定时器：连续无 set_win_bounds 事件超过该时长，判定拖动结束
 let dragEndTimer: NodeJS.Timeout | null = null
 const DRAG_END_DELAY = 300
+// 拖动过程中发生的形态切换，拖动结束时再持久化（避免拖动中频繁写配置）
+let pendingMode: 'desktop' | 'taskbar' | null = null
 
 
 export default () => {
@@ -53,20 +55,28 @@ export default () => {
     dragEndTimer = setTimeout(() => {
       dragEndTimer = null
       setTaskbarDragging(false)
+      // 拖动结束：持久化形态，让设置界面显示与实际一致。
+      // 此时 enabled 标志已同步，onTaskbarModeConfigChange 里的 enter/exit 会被跳过，不会移动窗口。
+      if (pendingMode) {
+        global.lx.event_app.update_config({ 'desktopLyric.mode': pendingMode })
+        pendingMode = null
+      }
     }, DRAG_END_DELAY)
 
     // 新位置（限制在整个屏幕范围内：允许拖到任务栏区域，也允许拖到桌面任意位置）
     let newX = Math.min(Math.max(bounds.x + options.x, screenX), screenX + screenW - bounds.width)
     let newY = Math.min(Math.max(bounds.y + options.y, screenY), screenY + screenH - bounds.height)
 
-    // 判断窗口是否处于任务栏区域（缩放操作不触发形态切换，保持当前形态）
+    // 判断窗口是否处于任务栏区域（缩放操作不触发形态切换，保持当前形态）。
+    // 注意：用窗口实际尺寸（bounds）判断，不能用 target 尺寸——
+    // 桌面形态下窗口远大于任务栏厚度，用 target 会导致窗口拖到底部也判定为"不在任务栏"，无法吸附回去。
     const wasTaskbar = global.lx.appSetting['desktopLyric.mode'] == 'taskbar'
     let inTaskbarZone = wasTaskbar
     if (!isResizing) {
       const TASKBAR_LEAVE_THRESHOLD = 50
       switch (edge) {
         case 'bottom':
-          inTaskbarZone = newY + target.height >= workY + workH - TASKBAR_LEAVE_THRESHOLD
+          inTaskbarZone = newY + bounds.height >= workY + workH - TASKBAR_LEAVE_THRESHOLD
           break
         case 'top':
           inTaskbarZone = newY <= workY + TASKBAR_LEAVE_THRESHOLD
@@ -75,15 +85,16 @@ export default () => {
           inTaskbarZone = newX <= workX + TASKBAR_LEAVE_THRESHOLD
           break
         case 'right':
-          inTaskbarZone = newX + target.width >= workX + workW - TASKBAR_LEAVE_THRESHOLD
+          inTaskbarZone = newX + bounds.width >= workX + workW - TASKBAR_LEAVE_THRESHOLD
           break
       }
     }
 
-    // 形态自动切换，并通知渲染层（控制栏/缩放手柄/× 按钮会跟随显隐）
+    // 形态自动切换，并通知歌词窗口（控制栏/缩放手柄/× 按钮会跟随显隐）
     const switched = !isResizing && applyTaskbarZone(inTaskbarZone)
     if (switched) {
       sendConfigChange({ 'desktopLyric.mode': inTaskbarZone ? 'taskbar' : 'desktop' })
+      pendingMode = inTaskbarZone ? 'taskbar' : 'desktop'
     }
 
     // 计算最终位置与尺寸

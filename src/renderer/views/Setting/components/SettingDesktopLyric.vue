@@ -7,16 +7,16 @@ dd
     dt#desktop_lyric_mode {{ $t('setting__desktop_lyric_mode') }}
     dd
       div
-        base-checkbox.gap-left(id="setting_desktop_lyric_mode_desktop" :model-value="appSetting['desktopLyric.mode']" need value="desktop" :label="$t('setting__desktop_lyric_mode_desktop')" @update:model-value="updateSetting({ 'desktopLyric.mode': $event })")
-        base-checkbox.gap-left(id="setting_desktop_lyric_mode_taskbar" :model-value="appSetting['desktopLyric.mode']" need value="taskbar" :label="$t('setting__desktop_lyric_mode_taskbar')" @update:model-value="updateSetting({ 'desktopLyric.mode': $event })")
+        base-checkbox.gap-left(id="setting_desktop_lyric_mode_desktop" :model-value="appSetting['desktopLyric.mode']" need name="desktop_lyric_mode" value="desktop" :label="$t('setting__desktop_lyric_mode_desktop')" @update:model-value="updateSetting({ 'desktopLyric.mode': $event })")
+        base-checkbox.gap-left(id="setting_desktop_lyric_mode_taskbar" :model-value="appSetting['desktopLyric.mode']" need name="desktop_lyric_mode" value="taskbar" :label="$t('setting__desktop_lyric_mode_taskbar')" @update:model-value="updateSetting({ 'desktopLyric.mode': $event })")
       svg-icon(class="help-icon" name="help-circle-outline" :aria-label="$t('setting__desktop_lyric_mode_tip')")
   .gap-top(v-if="appSetting['desktopLyric.enable'] && appSetting['desktopLyric.mode'] == 'taskbar'")
     dt#desktop_lyric_taskbar_align {{ $t('setting__desktop_lyric_taskbar_align') }}
     dd
       div
-        base-checkbox.gap-left(id="setting_desktop_lyric_taskbar_align_left" :model-value="appSetting['desktopLyric.taskbarAlign']" need value="left" :label="$t('setting__desktop_lyric_taskbar_align_left')" @update:model-value="updateSetting({ 'desktopLyric.taskbarAlign': $event })")
-        base-checkbox.gap-left(id="setting_desktop_lyric_taskbar_align_center" :model-value="appSetting['desktopLyric.taskbarAlign']" need value="center" :label="$t('setting__desktop_lyric_taskbar_align_center')" @update:model-value="updateSetting({ 'desktopLyric.taskbarAlign': $event })")
-        base-checkbox.gap-left(id="setting_desktop_lyric_taskbar_align_right" :model-value="appSetting['desktopLyric.taskbarAlign']" need value="right" :label="$t('setting__desktop_lyric_taskbar_align_right')" @update:model-value="updateSetting({ 'desktopLyric.taskbarAlign': $event })")
+        base-checkbox.gap-left(id="setting_desktop_lyric_taskbar_align_left" :model-value="appSetting['desktopLyric.taskbarAlign']" need name="desktop_lyric_taskbar_align" value="left" :label="$t('setting__desktop_lyric_taskbar_align_left')" @update:model-value="updateSetting({ 'desktopLyric.taskbarAlign': $event })")
+        base-checkbox.gap-left(id="setting_desktop_lyric_taskbar_align_center" :model-value="appSetting['desktopLyric.taskbarAlign']" need name="desktop_lyric_taskbar_align" value="center" :label="$t('setting__desktop_lyric_taskbar_align_center')" @update:model-value="updateSetting({ 'desktopLyric.taskbarAlign': $event })")
+        base-checkbox.gap-left(id="setting_desktop_lyric_taskbar_align_right" :model-value="appSetting['desktopLyric.taskbarAlign']" need name="desktop_lyric_taskbar_align" value="right" :label="$t('setting__desktop_lyric_taskbar_align_right')" @update:model-value="updateSetting({ 'desktopLyric.taskbarAlign': $event })")
   .gap-top(v-if="appSetting['desktopLyric.enable']")
     base-checkbox(id="setting_desktop_lyric_lock" :model-value="appSetting['desktopLyric.isLock']" :label="$t('setting__desktop_lyric_lock')" @update:model-value="updateSetting({ 'desktopLyric.isLock': $event })")
   .gap-top
