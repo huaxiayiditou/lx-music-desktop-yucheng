@@ -4,12 +4,15 @@ import { WIN_LYRIC_RENDERER_EVENT_NAME } from '@common/ipcNames'
 import { buildLyricConfig, getLyricWindowBounds } from './utils'
 import { sendNewDesktopLyricClient } from '@main/modules/winMain'
 import { getBounds, getMainFrame, sendEvent, setBounds, setResizeable } from './main'
-import { calcTaskbarBounds, detectTaskbar } from './taskbarMode'
+import { calcTaskbarBounds, detectTaskbar, setTaskbarDragging } from './taskbarMode'
 import { MessageChannelMain } from 'electron'
 import { mouseCheckTools } from './mouseCheckTools'
 
 // 任务栏歌词拖动位置的防抖保存定时器
 let saveTaskbarXTimer: NodeJS.Timeout | null = null
+// 拖动结束判定定时器：连续无 set_win_bounds 事件超过该时长，判定拖动结束
+let dragEndTimer: NodeJS.Timeout | null = null
+const DRAG_END_DELAY = 300
 
 
 export default () => {
@@ -33,6 +36,14 @@ export default () => {
   mainOn<LX.DesktopLyric.NewBounds>(WIN_LYRIC_RENDERER_EVENT_NAME.set_win_bounds, ({ params: options }) => {
     if (global.lx.appSetting['desktopLyric.mode'] == 'taskbar') {
       // 任务栏歌词模式：自由拖动，拖回任务栏区域时自动吸附
+      // 收到拖动事件即标记「拖动中」，并重置拖动结束判定定时器
+      setTaskbarDragging(true)
+      if (dragEndTimer) clearTimeout(dragEndTimer)
+      dragEndTimer = setTimeout(() => {
+        dragEndTimer = null
+        setTaskbarDragging(false)
+      }, DRAG_END_DELAY)
+
       const bounds = getBounds()
       const target = calcTaskbarBounds()
       if (!bounds || !target) return

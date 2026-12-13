@@ -25,6 +25,14 @@ let enabled = false
 // 进入任务栏模式前的窗口位置/尺寸，退出时恢复
 let savedBounds: Electron.Rectangle | null = null
 
+// 拖动中标志：拖动歌词时禁止兜底循环/配置变化重新定位窗口，
+// 否则拖动中或松手瞬间被 calcTaskbarBounds 读到的「旧记忆位置」拉回，导致歌词弹回
+let isDragging = false
+export const setTaskbarDragging = (flag: boolean) => {
+  isDragging = flag
+}
+export const isTaskbarDragging = () => isDragging
+
 const isModeOn = () => enabled && global.lx.appSetting['desktopLyric.mode'] == 'taskbar'
 
 /// 单次置顶：把歌词窗口提升到任务栏之上，并兜底自愈（窗口被意外 hide 时重新显示）。
@@ -68,6 +76,7 @@ const stopTopLoop = () => {
 /// 监听显示器布局变化（分辨率/缩放/任务栏位置变化），任务栏模式下重新定位并置顶
 const onDisplayMetricsChanged = () => {
   if (!isModeOn() || !isExistWindow()) return
+  if (isDragging) return
   const target = calcTaskbarBounds()
   if (target) setBounds(target)
   ensureTop()
@@ -311,6 +320,9 @@ export const onTaskbarModeConfigChange = (keys: Array<keyof LX.AppSetting>) => {
     if (keys.includes('desktopLyric.taskbarAlign') && !keys.includes('desktopLyric.taskbarX') && !keys.includes('desktopLyric.taskbarY')) {
       global.lx.event_app.update_config({ 'desktopLyric.taskbarX': null, 'desktopLyric.taskbarY': null })
     }
+    // 拖动中保存记忆位置会触发这里的重新定位，但窗口已经处于用户拖到的位置，
+    // 再 setBounds 会导致回弹；拖动中跳过，松手后由保存逻辑一次性定位到位
+    if (isDragging) return
     const target = calcTaskbarBounds()
     if (target) setBounds(target)
   }
